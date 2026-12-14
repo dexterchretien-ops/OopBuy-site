@@ -165,7 +165,8 @@ details p{margin:8px 0 0;animation:pin .4s}
 /* ================== CONFIG (à modifier ici) ================== */
 const AFF = "https://oopbuy.com/login?inviteCode=1L4WJX4S9"; // lien d'affiliation
 const AGENT = "";
-const TIKTOK = ""; // ex : https://www.tiktok.com/@toncompte (laisse vide pour masquer le bouton) // lien de l'agent (optionnel) – laisse vide pour le masquer
+const TIKTOK = ""; // ex : https://www.tiktok.com/@toncompte (laisse vide pour masquer le bouton)
+const DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1582170168585359472/8CjG0PkWFCSbvZ1iygBaaeaiu8O77g0ZiybO8FtOzBya_wZddn_VaLeCT1yYo070QRKH"; // URL du webhook Discord qui reçoit les demandes (laisse vide pour masquer le formulaire) // lien de l'agent (optionnel) – laisse vide pour le masquer
 const CATS = ["Vêtements","Chaussures","Accessoires","Sacs","Autres"];
 /* ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -236,7 +237,23 @@ function concours() {
 }
 function demandes() {
   return `<div class="page"><h1>Demandes</h1><p class="mut">Tu cherches un article ou un lien ? Dis-nous lequel !</p>
-<div class="card rv" style="padding:26px;max-width:560px;text-align:center"><div style="font-size:3rem">📩</div><h2 style="margin:.3em 0">Écris-nous sur TikTok</h2><p class="mut">Envoie-nous un <b>message privé (MP)</b> avec l’article ou le lien que tu veux. Pour le concours, envoie aussi ta preuve d’achat.</p>${TIKTOK ? `<a class="btn mag pulse" target="_blank" rel="noopener" href="${safe(TIKTOK)}">Ouvrir TikTok</a>` : ""}</div>${tiles("demandes")}</div>`;
+${DISCORD_WEBHOOK ? `<div class="card rv" style="padding:22px;max-width:560px"><input id="rn" placeholder="Ton pseudo TikTok (pour te répondre)" maxlength="40"><input id="rt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro de téléphone (optionnel)" maxlength="20"><input id="rl" placeholder="Article ou lien demandé" maxlength="300"><textarea id="rm" rows="3" placeholder="Détails (taille, couleur, preuve d’achat concours…)" maxlength="800"></textarea><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;opacity:0"><button class="btn mag" id="rs" data-act="sendReq">Envoyer la demande</button></div>` : ""}
+<div class="card rv" style="padding:22px;max-width:560px;margin-top:14px;text-align:center"><div style="font-size:2.4rem">📩</div><p style="margin:.3em 0">Tu peux aussi nous contacter sur <b class="grad">TikTok</b> en message privé (MP).</p>${TIKTOK ? `<a class="btn sm mag" target="_blank" rel="noopener" href="${safe(TIKTOK)}">Ouvrir TikTok</a>` : ""}</div>${tiles("demandes")}</div>`;
+}
+let lastSend = 0;
+async function sendReq() {
+  const v = id => ($("#" + id)?.value || "").trim();
+  if (v("hp")) return;
+  const link = v("rl"); if (!link) return toast("Indique l’article ou le lien");
+  if (Date.now() - lastSend < 30000) return toast("Patiente quelques secondes avant un nouvel envoi");
+  const btn = $("#rs"); btn.disabled = true;
+  const f = (name, val) => ({ name, value: (val || "—").slice(0, 1000) });
+  try {
+    const r = await fetch(DISCORD_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "Demandes OopBuy Finds", allowed_mentions: { parse: [] }, embeds: [{ title: "📩 Nouvelle demande", color: 7227135, fields: [f("Pseudo TikTok", v("rn")), f("Téléphone", v("rt").replace(/[^\d+ .-]/g, "")), f("Article / lien", link), f("Détails", v("rm"))], timestamp: new Date().toISOString() }] }) });
+    if (!r.ok) throw new Error(r.status);
+    lastSend = Date.now(); toast("Demande envoyée 🎉"); $("#rl").value = $("#rm").value = $("#rt").value = "";
+  } catch (e) { toast("Envoi impossible, écris-nous sur TikTok"); }
+  btn.disabled = false;
 }
 
 /* ---------- routeur ---------- */
@@ -286,6 +303,7 @@ document.addEventListener("click", e => {
   const a = t.dataset.act;
   if (a === "cat") { cat = t.dataset.c; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.c === cat)); fillGrid(); }
   else if (a === "go") go(+t.dataset.k);
+  else if (a === "sendReq") sendReq();
   else if (a === "swap") { $("#mi").innerHTML = `<img src="${esc(t.dataset.u)}" alt="">`; }
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; fillGrid(); } });
