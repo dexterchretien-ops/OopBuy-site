@@ -8,27 +8,46 @@
 // =====================================================================
 window.SITE_DATA = {
   items: [
-    // {
-    //   id: "hoodie-1",                          // unique, sans espace
-    //   title: "Hoodie premium",
-    //   price: "25 €",
-    //   cat: "Vêtements",
-    //   desc: "Description de l'article.",
-    //   link: "https://oopbuy.com/...",          // lien de l'article (https obligatoire)
-    //   img: "hoodie.webp",                      // photo principale
-    //   qc: ["hoodie-qc1.webp", "hoodie-qc2.webp"]  // photos QC / details (ou [])
-    // },
-  ],
-  outfits: [
-    // {
-    //   id: "look-1",
-    //   title: "Look streetwear",
-    //   desc: "Tenue complete.",
-    //   img: "look1.webp",
-    //   links: [
-    //     { label: "Hoodie", url: "https://oopbuy.com/..." },
-    //     { label: "Pantalon", url: "https://oopbuy.com/..." }
-    //   ]
-    // },
-  ]
+  {
+    "id": "nike-tn",
+    "title": "Nike tn",
+    "price": "14,46 €",
+    "cat": "Vêtements",
+    "desc": "",
+    "link": "https://oopbuy.com/product/0/948108719734?originKeywordUrl=https%253A%252F%252Fdetail.1688.com%252Foffer%252F948108719734.html&module_id=6",
+    "img": "nike-tn.webp",
+    "qc": []
+  },
+  {
+    "id": "tshirt-bape",
+    "title": "T-shirt Bape x Chrom hearts",
+    "price": "4,05 €",
+    "cat": "Vêtements",
+    "desc": "",
+    "link": "https://oopbuy.com/product/0/996656000405?originKeywordUrl=https%253A%252F%252Fdetail.1688.com%252Foffer%252F996656000405.html&module_id=6",
+    "img": "tshirt-bape.webp",
+    "qc": []
+  },
+  {
+    "id": "under-armour-veste",
+    "title": "Under armour hybride veste",
+    "price": "28,75 €",
+    "cat": "Vêtements",
+    "desc": "",
+    "link": "https://oopbuy.com/product/weidian/7775643228?originKeywordUrl=https%253A%252F%252Fweidian.com%252Fitem.html%253FitemID%253D7775643228&module_id=6",
+    "img": "under-armour-veste.webp",
+    "qc": []
+  },
+  {
+    "id": "bas-phenom-elite",
+    "title": "Bas phenom élite",
+    "price": "21,76 €",
+    "cat": "Vêtements",
+    "desc": "",
+    "link": "https://oopbuy.com/product/weidian/7699798745?originKeywordUrl=https%253A%252F%252Fweidian.com%252Fitem.html%253FitemID%253D7699798745&module_id=6",
+    "img": "bas-phenom-elite.webp",
+    "qc": []
+  }
+],
+  outfits: []
 };
