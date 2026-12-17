@@ -152,6 +152,11 @@ details p{margin:8px 0 0;animation:pin .4s}
 .mini{position:relative;aspect-ratio:3/4;overflow:hidden;width:min(210px,42%);border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--a),var(--b),var(--c)) border-box}
 .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;opacity:0;animation:mix 15s infinite}
 @keyframes mix{0%{opacity:0;transform:scale(.92) rotate(-2deg)}4%,20%{opacity:1;transform:none}24%,100%{opacity:0;transform:scale(1.06) rotate(2deg)}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:2px 0 8px}
+.filters select{margin:0;border-radius:99px;padding:10px 14px;cursor:pointer}
+.fbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.th2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.th2 .chip{text-decoration:none}
 .note{display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:18px;border:1px solid var(--a);background:color-mix(in srgb,var(--a) 12%,var(--card));margin:14px 0;box-shadow:var(--sh)}
 .note span{font-size:1.8rem;display:inline-block;animation:wob 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mini img{animation:none!important}.mini img:first-child{opacity:1}}
@@ -177,7 +182,7 @@ let isEditor = false, editing = false, dirty = 0, cat = "Tous", q = "", slide = 
 const app = $("#app");
 app.innerHTML = `<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="glow"></div>
 <header><a class="promo" target="_blank" rel="noopener" href="${AFF}"><span>🔥</span> -30 % sur la livraison avec notre lien · J’en profite →</a><div class="nav"><a class="logo" href="#home">OOPBUY·FINDS</a>
-<a class="l" data-r="home" href="#home">Accueil</a><a class="l" data-r="catalogue" href="#catalogue">Catalogue</a><a class="l" data-r="outfits" href="#outfits">Out-fit</a><a class="l" data-r="concours" href="#concours">🏆 Concours</a><a class="l" data-r="demandes" href="#demandes">Demandes</a>
+<a class="l" data-r="home" href="#home">Accueil</a><a class="l" data-r="articles" href="#articles">Articles</a><a class="l" data-r="outfits" href="#outfits">Out-fit</a><a class="l" data-r="concours" href="#concours">🏆 Concours</a><a class="l" data-r="demandes" href="#demandes">Demandes</a>
 </div></header>
 <main id="view"></main><div id="fx"></div><a class="btn stick mag" target="_blank" rel="noopener" href="${AFF}">🚚 -30 % livraison · S’inscrire</a>`;
 const view = $("#view");
@@ -187,41 +192,107 @@ const priceTag = i => `<span class="price">${esc(i.price)}</span>`;
 const ph = i => i.img ? `<img src="${esc(i.img)}" alt="${esc(i.title)}" loading="lazy">` : "🛍️";
 const itemCard = i => `<div class="card tilt rv"><a href="#item-${esc(i.id)}"><div class="ph">${ph(i)}</div><div class="cb"><span class="tag">${esc(i.cat)}</span><div><b>${esc(i.title)}</b></div>${priceTag(i)}</div></a>${editing ? `<div class="adm"><button class="btn sm ghost" data-act="editItem" data-id="${esc(i.id)}">✏️ Modifier</button><button class="btn sm red" data-act="delItem" data-id="${esc(i.id)}">🗑</button></div>` : ""}</div>`;
 const note = `<div class="note rv"><span>🎬</span><div><b>Tous les produits présentés sont ceux de nos vidéos.</b> Ils sont ajoutés au fur et à mesure, reviens régulièrement !</div></div>`;
-const reqCard = `<a class="card tilt rv" href="#demandes"><div class="ph" style="font-size:4rem">🔎</div><div class="cb"><span class="tag">Demandes</span><div><b>Tu veux un autre article ?</b></div><span class="price">Fais ta demande →</span></div></a>`;
-const tiles = skip => `<div class="tiles">${[["catalogue", "🛍️", "Catalogue", "Tous les articles"], ["outfits", "👕", "Out-fit", "Des tenues complètes"], ["concours", "🏆", "Concours", "Tente de gagner"], ["demandes", "💬", "Demandes", "Demande un article"]].filter(t => t[0] !== skip).map(t => `<a class="card tilt rv tile" href="#${t[0]}"><span class="ic">${t[1]}</span><b>${t[2]}</b><span class="mut small">${t[3]}</span><span class="price">Voir →</span></a>`).join("")}</div>`;
+const reqCard = `<a class="card tilt rv" href="#demandes" data-act="req"><div class="ph" style="font-size:4rem">🔎</div><div class="cb"><span class="tag">Demandes</span><div><b>Tu veux un autre article ?</b></div><span class="price">Fais ta demande →</span></div></a>`;
+const tiles = skip => `<div class="tiles">${[["articles", "🛍️", "Articles", "Tous les articles"], ["outfits", "👕", "Out-fit", "Des tenues complètes"], ["concours", "🏆", "Concours", "Tente de gagner"], ["demandes", "💬", "Demandes", "Demande un article"]].filter(t => t[0] !== skip).map(t => `<a class="card tilt rv tile" href="#${t[0]}"><span class="ic">${t[1]}</span><b>${t[2]}</b><span class="mut small">${t[3]}</span><span class="price">Voir →</span></a>`).join("")}</div>`;
 const affBlock = `<div class="aff rv"><div><b class="big2">🚚 -30 % sur la livraison avec notre lien</b><div style="opacity:.9;font-size:1.05rem;margin-top:4px">Crée ton compte OopBuy via notre lien d’invitation et profite de la réduction.</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn mag" target="_blank" rel="noopener" href="${AFF}">Je m’inscris →</a>${AGENT ? `<a class="btn mag" target="_blank" rel="noopener" href="${safe(AGENT)}">Lien de l’agent</a>` : ""}</div></div>`;
 
 function home() {
-  const f = S.items.slice(0, 6);
+  const f = rareItems().slice(0, 6);
   return `<div class="page"><section class="hero"><div><span class="tag">✨ Articles choisis 1 par 1, vérifié validé</span> <span class="tag deal">🚚 -30 % sur la livraison avec notre lien</span>
 <h1>Trouve les meilleurs <span class="grad" id="tw">articles</span> via OopBuy</h1>
-<p class="mut">Ma sélection d’articles réels, avec photos de contrôle qualité, tenues complètes et concours exclusifs.</p>${note}
-<div class="cta"><a class="btn mag pulse" target="_blank" rel="noopener" href="${AFF}">🚀 Profiter du -30 % livraison</a><a class="btn ghost mag" href="#catalogue">Voir le catalogue</a></div></div>
-<div class="car"><div class="track" id="trk">${f.map(i => `<div class="slide"><a href="#item-${esc(i.id)}" class="card"><div class="ph">${ph(i)}</div><div class="cb"><b>${esc(i.title)}</b><br>${priceTag(i)}</div></a></div>`).join("") || `<div class="slide empty">Ajoute des articles !</div>`}</div></div></section>
+<p class="mut">Ma sélection d’articles réels, avec photos de contrôle qualité, tenues complètes et concours exclusifs.</p>
+<div class="cta"><a class="btn mag pulse" target="_blank" rel="noopener" href="${AFF}">🚀 Profiter du -30 % livraison</a><a class="btn ghost mag" href="#articles">Voir les articles</a></div></div>
+<div class="car"><div class="track" id="trk">${f.map(i => `<div class="slide"><a href="#item-${esc(i.id)}" class="card"><div class="ph">${ph(i)}</div><div class="cb"><span class="tag">💎 Rare</span><br><b>${esc(i.title)}</b><br>${priceTag(i)}</div></a></div>`).join("") || `<div class="slide"><a href="#articles" class="card"><div class="ph">💎</div><div class="cb"><b>Bientôt : nos articles rares</b><br><span class="price">Voir les articles →</span></div></a></div>`}</div></div></section>
 <div class="dots" id="dots">${f.map((_, k) => `<i class="${k ? "" : "on"}" data-act="go" data-k="${k}"></i>`).join("")}</div>
 ${affBlock}${tiles()}<div class="mq"><div>${"🔥 NOUVEAUTÉS &nbsp; 🏆 CONCOURS &nbsp; 👟 SNEAKERS &nbsp; 🧥 VESTES &nbsp; ✅ PHOTOS QC &nbsp; ".repeat(8)}</div></div>
-<h2 class="rv">Dernières <span class="grad">trouvailles</span></h2><div class="grid">${S.items.slice(0, 8).map(itemCard).join("")}${reqCard}</div>
+<h2 class="rv">Dernières <span class="grad">trouvailles</span></h2><div class="grid">${allItems().slice(0, 8).map(itemCard).join("")}${reqCard}</div>
 <h2 class="rv">Comment <span class="grad">ça marche</span> ?</h2><div class="steps"><div class="card step tilt rv"><b class="n">1</b><b>Crée ton compte</b><p class="mut small">Inscris-toi avec notre lien pour profiter du -30 % sur la livraison.</p></div><div class="card step tilt rv"><b class="n">2</b><b>Choisis tes articles</b><p class="mut small">Parcours le catalogue et clique sur « Voir l’article sur OopBuy ».</p></div><div class="card step tilt rv"><b class="n">3</b><b>Commande & reçois</b><p class="mut small">Passe commande, vérifie les photos QC, puis reçois ton colis.</p></div></div>
 ${affBlock}
 <h2 class="rv">Questions <span class="grad">fréquentes</span></h2><div class="rv"><details><summary>Comment avoir le -30 % sur la livraison ?</summary><p class="mut">Crée ton compte OopBuy en passant par notre lien d’invitation.</p></details><details><summary>Les articles sont-ils vérifiés ?</summary><p class="mut">Oui, chaque article est choisi 1 par 1, vérifié et validé avant d’être publié.</p></details><details><summary>Comment participer au concours ?</summary><p class="mut">Commande via notre lien, puis envoie ta preuve d’achat depuis la page Demandes.</p></details><details><summary>Je ne trouve pas mon article, que faire ?</summary><p class="mut">Va dans la page Demandes et dis-nous ce que tu cherches.</p></details></div></div>`;
 }
-function catalogue() {
+const allItems = () => [...(S.articles || []), ...S.items];
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TYPES = [
+  ["Chaussures", /\b(chaussures?|sneakers?|baskets?|tn|air ?max|air ?force|dunks?|shox|yeezy|claquettes?|sandales?|bottes?|boots?|crampons?)\b/],
+  ["T-shirt", /\b(t-?shirts?|tees?|maillots?|debardeurs?)\b/],
+  ["Short", /\bshorts?\b/],
+  ["Bas", /\b(bas|pantalons?|jogging|joggers?|jeans?|cargos?|survetements?|leggings?|collants?)\b/],
+  ["Veste", /\b(vestes?|jackets?|doudounes?|manteaux?|blousons?|parkas?|coupe-vent|windrunner)\b/],
+  ["Sweat", /\b(hoodies?|sweats?|pulls?|crewnecks?|sweat-?shirts?)\b/],
+  ["Casquette", /\b(casquettes?|bonnets?|bobs?|caps?)\b/],
+  ["Sac", /\b(sacs?|sacoches?|bananes?|bags?|backpacks?)\b/],
+  ["Accessoire", /\b(ceintures?|lunettes?|montres?|bracelets?|colliers?|bagues?|chaussettes?|echarpes?|gants?)\b/]
+];
+const COLORS = [
+  ["Noir", /\b(noirs?|noires?|black)\b/], ["Blanc", /\b(blancs?|blanches?|white)\b/], ["Gris", /\b(gris|grises?|grey|gray|anthracite)\b/],
+  ["Bleu", /\b(bleus?|bleues?|blue|navy|marine|petrole)\b/], ["Rouge", /\b(rouges?|red)\b/], ["Bordeaux", /\b(bordeaux|burgundy)\b/],
+  ["Vert", /\b(verts?|vertes?|green|kaki|olive)\b/], ["Jaune", /\b(jaunes?|yellow)\b/], ["Orange", /\boranges?\b/],
+  ["Rose", /\b(roses?|pink)\b/], ["Violet", /\b(violets?|violettes?|purple|mauve)\b/], ["Marron", /\b(marrons?|brown|chocolat|camel)\b/],
+  ["Beige", /\b(beiges?|creme|sable|cream|ecru)\b/], ["Multicolore", /\b(multicolores?|multicolor)\b/]
+];
+const BRANDS = [
+  ["Nike", /\b(nike|phenom|futurfast|aeroswift|nocta|pegasus|vaporfly|windrunner|air ?max|air ?force|dunks?)\b/],
+  ["Under Armour", /\bunder ?armou?r\b/], ["Ralph Lauren", /\b(ralph ?lauren|polo ralph)\b/], ["Bape", /\b(bape|a bathing ape)\b/],
+  ["Chrome Hearts", /\bchrom(e)? ?hearts?\b/], ["Adidas", /\badidas\b/], ["Jordan", /\bjordan\b/], ["Stussy", /\bstussy\b/],
+  ["Supreme", /\bsupreme\b/], ["The North Face", /\b(the )?north ?face\b/], ["Carhartt", /\bcarhartt\b/], ["Lacoste", /\blacoste\b/],
+  ["Corteiz", /\b(corteiz|crtz)\b/], ["Trapstar", /\btrapstar\b/], ["Palace", /\bpalace\b/], ["Essentials", /\b(essentials?|fear of god)\b/],
+  ["Gallery Dept", /\bgallery ?dept\b/], ["Represent", /\brepresent\b/], ["Off-White", /\boff-? ?white\b/], ["Balenciaga", /\bbalenciaga\b/],
+  ["Gucci", /\bgucci\b/], ["Louis Vuitton", /\blouis ?vuitton\b/], ["Dior", /\bdior\b/], ["Prada", /\bprada\b/], ["Moncler", /\bmoncler\b/],
+  ["Canada Goose", /\bcanada ?goose\b/], ["New Balance", /\bnew ?balance\b/], ["Puma", /\bpuma\b/], ["Asics", /\basics\b/],
+  ["Salomon", /\bsalomon\b/], ["Converse", /\bconverse\b/], ["Vans", /\bvans\b/], ["Reebok", /\breebok\b/], ["Levi's", /\blevi'?s\b/],
+  ["Diesel", /\bdiesel\b/], ["Hellstar", /\bhellstar\b/], ["Sp5der", /\bsp5der\b/], ["Denim Tears", /\bdenim ?tears\b/], ["Kith", /\bkith\b/],
+  ["Patagonia", /\bpatagonia\b/], ["Arc'teryx", /\barc'?teryx\b/], ["Lululemon", /\blululemon\b/], ["Gymshark", /\bgymshark\b/],
+  ["Champion", /\bchampion\b/], ["Fila", /\bfila\b/], ["Tommy Hilfiger", /\btommy( hilfiger)?\b/], ["Calvin Klein", /\bcalvin ?klein\b/],
+  ["Burberry", /\bburberry\b/], ["Stone Island", /\bstone ?island\b/], ["Yeezy", /\byeezy\b/]
+];
+const PR = [["a", "Moins de 15 €", 0, 15], ["b", "15 à 30 €", 15, 30], ["c", "30 à 60 €", 30, 60], ["d", "Plus de 60 €", 60, 1e9]];
+const priceNum = p => { const m = String(p || "").replace(/\s/g, "").replace(",", ".").match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const inRange = (n, key) => { const r = PR.find(x => x[0] === key); return !!r && n != null && n >= r[2] && n < r[3]; };
+function pickType(text) { let best = null, pos = 1e9; for (const [l, re] of TYPES) { const m = re.exec(text); if (m && m.index < pos) { best = l; pos = m.index; } } return best; }
+const allMatch = (list, text) => list.filter(x => x[1].test(text)).map(x => x[0]);
+const FC = new WeakMap();
+function facets(i) {
+  if (FC.has(i)) return FC.get(i);
+  const d = norm(i.desc), full = norm(i.title + " " + (i.desc || ""));
+  const brands = i.brand ? [].concat(i.brand) : allMatch(BRANDS, full);
+  const f = { price: priceNum(i.price), type: i.type || pickType(d) || pickType(norm(i.title)) || "Autre", colors: i.color ? [].concat(i.color) : allMatch(COLORS, full), brands: brands.length ? brands : ["Autre"] };
+  FC.set(i, f); return f;
+}
+const rareItems = () => allItems().filter(i => /\brares?\b/.test(norm(i.desc)));
+const uniq = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, "fr"));
+let fP = "", fC = "", fB = "", fT = "", reqPrefill = "";
+const reqTop = () => q.trim() ? `<a class="card tilt rv" href="#demandes" data-act="req"><div class="ph" style="font-size:4rem">🔎</div><div class="cb"><span class="tag">Demandes</span><div><b>Tu ne trouves pas « ${esc(q.trim())} » ?</b></div><span class="price">Fais ta demande →</span></div></a>` : reqCard;
+
+let listKey = "articles", lastPage = "";
+function catalogue(kind) {
+  listKey = kind === "video" ? "items" : "articles";
   const all = ["Tous", ...CATS];
-  return `<div class="page"><h1>Catalogue</h1>${note}${editing ? `<button class="btn mag" data-act="newItem">＋ Ajouter un article</button>` : ""}
-<input class="search" id="q" placeholder="🔎 Rechercher un article…" value="${esc(q)}"><div class="chips">${all.map(c => `<button class="chip ${c === cat ? "on" : ""}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="grid" id="grid"></div>${affBlock}${tiles("catalogue")}</div>`;
+  const F = (kind === "video" ? S.items : allItems()).map(facets);
+  const opts = (arr, sel) => arr.map(v => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(v)}</option>`).join("");
+  const head = kind === "video"
+    ? `<div class="th2"><h1>Vu en <span class="grad">vidéo</span></h1><a class="chip" href="#articles">← Articles</a></div>${note}`
+    : `<div class="th2"><h1>Articles</h1><a class="chip" href="#video">🎬 Vu en vidéo →</a></div>`;
+  return `<div class="page">${head}
+<input class="search" id="q" placeholder="🔎 Rechercher un article…" value="${esc(q)}"><div class="chips">${all.map(c => `<button class="chip ${c === cat ? "on" : ""}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+<div class="filters"><select id="fp"><option value="">💶 Prix</option>${PR.map(p => `<option value="${p[0]}" ${p[0] === fP ? "selected" : ""}>${p[1]}</option>`).join("")}</select><select id="fc"><option value="">🎨 Couleur</option>${opts(uniq(F.flatMap(f => f.colors)), fC)}</select><select id="fb"><option value="">🏷️ Marque</option>${opts(uniq(F.flatMap(f => f.brands)), fB)}</select><select id="ft"><option value="">👕 Type</option>${opts(uniq(F.map(f => f.type)), fT)}</select></div>
+<div class="fbar"><span class="small" id="cnt"></span><button class="chip" data-act="resetF">↺ Réinitialiser</button></div><div class="grid" id="grid"></div>${affBlock}${tiles(kind === "video" ? "" : "articles")}</div>`;
 }
 function fillGrid() {
   const g = $("#grid"); if (!g) return;
-  const t = q.toLowerCase();
-  const r = S.items.filter(i => (cat === "Tous" || i.cat === cat) && (i.title + i.desc + i.cat).toLowerCase().includes(t));
-  g.innerHTML = (r.map(itemCard).join("") || `<div class="empty" style="grid-column:1/-1">Aucun article trouvé 😕</div>`) + reqCard;
+  const t = norm(q);
+  const r = (listKey === "articles" ? allItems() : S.items).filter(i => {
+    const f = facets(i);
+    return (cat === "Tous" || i.cat === cat) && norm(i.title + " " + (i.desc || "") + " " + i.cat).includes(t) && (!fP || inRange(f.price, fP)) && (!fC || f.colors.includes(fC)) && (!fB || f.brands.includes(fB)) && (!fT || f.type === fT);
+  }).sort((a, b) => String(a.title).localeCompare(String(b.title), "fr", { sensitivity: "base", numeric: true }));
+  g.innerHTML = reqTop() + (r.map(itemCard).join("") || `<div class="empty" style="grid-column:1/-1">Aucun article trouvé 😕</div>`) + reqCard;
+  const c = $("#cnt"); if (c) c.textContent = `${r.length} article${r.length > 1 ? "s" : ""}`;
   fx(g);
 }
 function item(id) {
-  const i = S.items.find(x => x.id === id);
-  if (!i) return `<div class="page empty">Article introuvable. <a href="#catalogue" class="grad">Retour</a></div>`;
+  const i = allItems().find(x => x.id === id), back = (S.articles || []).some(x => x.id === id) ? "#articles" : "#video";
+  if (!i) return `<div class="page empty">Article introuvable. <a href="#articles" class="grad">Retour</a></div>`;
   const imgs = [i.img, ...(i.qc || [])].filter(Boolean);
-  return `<div class="page"><a href="#catalogue" class="mut">← Retour</a><div class="det"><div><div class="main-img" id="mi">${ph(i)}</div><div class="th">${imgs.map(u => `<img src="${esc(u)}" data-act="swap" data-u="${esc(u)}" alt="">`).join("")}</div>${imgs.length > 1 ? `<div class="small">Photos QC / détails ci-dessus</div>` : ""}</div>
+  return `<div class="page"><a href="${back}" class="mut">← Retour</a><div class="det"><div><div class="main-img" id="mi">${ph(i)}</div><div class="th">${imgs.map(u => `<img src="${esc(u)}" data-act="swap" data-u="${esc(u)}" alt="">`).join("")}</div>${imgs.length > 1 ? `<div class="small">Photos QC / détails ci-dessus</div>` : ""}</div>
 <div><span class="tag">${esc(i.cat)}</span><h1 style="font-size:2.2rem">${esc(i.title)}</h1><div style="font-size:1.8rem">${priceTag(i)}</div><p class="mut">${esc(i.desc).replace(/\n/g, "<br>")}</p>
 <a class="btn mag pulse" target="_blank" rel="noopener" href="${safe(i.link)}">Voir l’article sur OopBuy →</a><div style="margin-top:14px"><a class="btn ghost sm mag" target="_blank" rel="noopener" href="${AFF}">Pas encore de compte ? -30 % sur la livraison avec notre lien</a></div></div></div></div>`;
 }
@@ -237,7 +308,7 @@ function concours() {
 }
 function demandes() {
   return `<div class="page"><h1>Demandes</h1><p class="mut">Tu cherches un article ou un lien ? Dis-nous lequel !</p>
-${DISCORD_WEBHOOK ? `<div class="card rv" style="padding:22px;max-width:560px"><input id="rn" placeholder="Ton pseudo TikTok (pour te répondre)" maxlength="40"><input id="rt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro de téléphone (optionnel)" maxlength="20"><input id="rl" placeholder="Article ou lien demandé" maxlength="300"><textarea id="rm" rows="3" placeholder="Détails (taille, couleur, preuve d’achat concours…)" maxlength="800"></textarea><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;opacity:0"><button class="btn mag" id="rs" data-act="sendReq">Envoyer la demande</button></div>` : ""}
+${DISCORD_WEBHOOK ? `<div class="card rv" style="padding:22px;max-width:560px"><input id="rn" placeholder="Ton pseudo TikTok (pour te répondre)" maxlength="40"><input id="rt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ton numéro de téléphone (optionnel)" maxlength="20"><input id="rl" placeholder="Article ou lien demandé" maxlength="300" value="${esc(reqPrefill)}"><textarea id="rm" rows="3" placeholder="Détails (taille, couleur, preuve d’achat concours…)" maxlength="800"></textarea><input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;opacity:0"><button class="btn mag" id="rs" data-act="sendReq">Envoyer la demande</button></div>` : ""}
 <div class="card rv" style="padding:22px;max-width:560px;margin-top:14px;text-align:center"><div style="font-size:2.4rem">📩</div><p style="margin:.3em 0">Tu peux aussi nous contacter sur <b class="grad">TikTok</b> en message privé (MP).</p>${TIKTOK ? `<a class="btn sm mag" target="_blank" rel="noopener" href="${safe(TIKTOK)}">Ouvrir TikTok</a>` : ""}</div>${tiles("demandes")}</div>`;
 }
 let lastSend = 0;
@@ -259,16 +330,19 @@ async function sendReq() {
 /* ---------- routeur ---------- */
 function route() {
   const h = location.hash.slice(1) || "home";
-  document.querySelectorAll(".nav .l").forEach(a => a.classList.toggle("on", a.dataset.r === h.split("-")[0]));
+  document.querySelectorAll(".nav .l").forEach(a => a.classList.toggle("on", a.dataset.r === (h === "video" ? "articles" : h.split("-")[0])));
+  if (lastPage !== h && (h === "articles" || h === "video")) { cat = "Tous"; q = ""; fP = fC = fB = fT = ""; }
+  lastPage = h;
   clearInterval(timer);
-  view.innerHTML = h === "home" ? home() : h === "catalogue" ? catalogue() : h.startsWith("item-") ? item(h.slice(5)) : h === "outfits" ? outfits() : h === "concours" ? concours() : h === "demandes" ? demandes() : home();
+  view.innerHTML = h === "home" ? home() : h === "articles" || h === "catalogue" ? catalogue("articles") : h === "video" ? catalogue("video") : h.startsWith("item-") ? item(h.slice(5)) : h === "outfits" ? outfits() : h === "concours" ? concours() : h === "demandes" ? demandes() : home();
   window.scrollTo({ top: 0 });
+  if (h !== "demandes") reqPrefill = "";
   fx(view); fillGrid();
   if (h === "home") startHome();
 }
 function startHome() {
   const words = ["articles", "outfits", "pépites", "QC", "bons plans"]; let w = 0;
-  const n = S.items.slice(0, 6).length;
+  const n = rareItems().slice(0, 6).length;
   timer = setInterval(() => {
     const tw = $("#tw"); if (tw) { w = (w + 1) % words.length; tw.style.opacity = 0; setTimeout(() => { tw.textContent = words[w]; tw.style.opacity = 1; }, 250); }
     if (n > 1) go((slide + 1) % n);
@@ -303,10 +377,13 @@ document.addEventListener("click", e => {
   const a = t.dataset.act;
   if (a === "cat") { cat = t.dataset.c; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.c === cat)); fillGrid(); }
   else if (a === "go") go(+t.dataset.k);
+  else if (a === "req") reqPrefill = q.trim();
+  else if (a === "resetF") { fP = fC = fB = fT = ""; cat = "Tous"; q = ""; route(); }
   else if (a === "sendReq") sendReq();
   else if (a === "swap") { $("#mi").innerHTML = `<img src="${esc(t.dataset.u)}" alt="">`; }
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; fillGrid(); } });
+document.addEventListener("change", e => { const m = { fp: v => fP = v, fc: v => fC = v, fb: v => fB = v, ft: v => fT = v }[e.target.id]; if (m) { m(e.target.value); fillGrid(); } });
 window.addEventListener("hashchange", route);
 route();
 /* animations bonus */
